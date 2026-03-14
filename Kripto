@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Crypto Miner Ultimate</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: manipulation; }
+        
+        :root {
+            --neon-blue: #00d4ff;
+            --neon-purple: #7b2cbf;
+            --neon-green: #00ff88;
+            --neon-red: #ff0055;
+            --neon-gold: #ffd700;
+            --dark-bg: #0a0a0f;
+        }
+        
+        body {
+            background: var(--dark-bg);
+            color: var(--neon-blue);
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            padding: 10px;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Arkap Animasyon */
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 1.2em;
+            text-shadow: 0 0 15px var(--neon-blue);
+            letter-spacing: 2px;
+        }
+        
+        .settings-btn {
+            background: none;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+        
+        /* Tab System */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        
+        .tab {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: var(--neon-blue);
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8em;
+            white-space: nowrap;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .tab.active {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        .tab.notif::after {
+            content: '!';
+            position: absolute;
+            top: -5px; right: -5px;
+            background: var(--neon-red);
+            color: white;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            font-size: 0.7em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-box {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-box.premium {
+            border-color: var(--neon-gold);
+            background: rgba(255, 215, 0, 0.05);
+        }
+        
+        .stat-label {
+            font-size: 0.65em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+            margin-top: 5px;
+        }
+        
+        .stat-box.premium .stat-value {
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px var(--neon-gold);
+        }
+        
+        /* Main Balance */
+        .main-balance {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(123, 44, 191, 0.1));
+            border: 2px solid rgba(0, 212, 255, 0.5);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+            position: relative;
+        }
+        
+        .balance {
+            font-size: 2.2em;
+            font-weight: bold;
+            text-shadow: 0 0 20px var(--neon-blue);
+        }
+        
+        .per-sec {
+            color: var(--neon-purple);
+            font-size: 1em;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+        
+        .multiplier {
+            color: var(--neon-green);
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        /* Mining Button */
+        .mining-section {
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .coin-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+        }
+        
+        .coin-orbit {
+            position: absolute;
+            width: 100%; height: 100%;
+            border: 2px dashed rgba(0, 212, 255, 0.3);
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .coin-btn {
+            width: 140px; height: 140px;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(0, 212, 255, 0.8) 0%, transparent 50%),
+                radial-gradient(circle, rgba(0, 212, 255, 0.3) 0%, rgba(123, 44, 191, 0.3) 100%);
+            border: 3px solid var(--neon-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 
+                0 0 40px rgba(0, 212, 255, 0.6),
+                inset 0 0 30px rgba(0, 212, 255, 0.2);
+            z-index: 10;
+            transition: transform 0.1s;
+        }
+        
+        .coin-btn:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+        
+        .coin-btn.super {
+            animation: superPulse 0.5s infinite;
+            border-color: var(--neon-gold);
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.8);
+        }
+        
+        @keyframes superPulse {
+            0%, 100% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.6); }
+            50% { box-shadow: 0 0 80px rgba(255, 215, 0, 1); }
+        }
+        
+        /* Energy Bar */
+        .energy-container {
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .energy-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            margin-bottom: 5px;
+        }
+        
+        .energy-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .energy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            transition: width 0.3s;
+            position: relative;
+        }
+        
+        .energy-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Upgrades */
+        .upgrade-category {
+            margin-bottom: 20px;
+        }
+        
+        .category-title {
+            font-size: 0.9em;
+            color: var(--neon-purple);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .upgrade {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upgrade:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            transform: translateX(5px);
+        }
+        
+        .upgrade.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+        
+        .upgrade-info {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .upgrade-name {
+            color: var(--neon-blue);
+            font-weight: bold;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .upgrade-stats {
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .level-badge {
+            background: rgba(123, 44, 191, 0.3);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+        }
+        
+        .upgrade-btn {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85em;
+            min-width: 100px;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+            transition: all 0.2s;
+        }
+        
+        .upgrade-btn:disabled {
+            background: #333;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .upgrade-btn.maxed {
+            background: linear-gradient(135deg, var(--neon-gold), #ffed4e);
+            color: #000;
+        }
+        
+        /* Research Tree */
+        .research-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .research-item {
+            background: rgba(0, 212, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .research-item:hover:not(.locked) {
+            border-color: var(--neon-blue);
+            transform: scale(1.05);
+        }
+        
+        .research-item.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .research-item.completed {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .research-icon {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        
+        .research-name {
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        
+        .research-cost {
+            font-size: 0.65em;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        /* Prestige */
+        .prestige-section {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 0, 85, 0.1));
+            border: 2px solid var(--neon-gold);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .prestige-title {
+            color: var(--neon-gold);
+            font-size: 1.3em;
+            text-shadow: 0 0 10px var(--neon-gold);
+            margin-bottom: 10px;
+        }
+        
+        .prestige-desc {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+        
+        .prestige-btn {
+            background: linear-gradient(135deg, var(--neon-gold), #ffed4e);
+            border: none;
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+        }
+        
+        .prestige-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        /* Missions */
+        .mission {
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: left;
+        }
+        
+        .mission.completed {
+            border-color: var(--neon-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+        
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .mission-title {
+            font-weight: bold;
+            color: var(--neon-blue);
+        }
+        
+        .mission-reward {
+            background: var(--neon-gold);
+            color: #000;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+        
+        .mission-progress {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .mission-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            transition: width 0.3s;
+        }
+        
+        .mission.completed .mission-bar {
+            background: var(--neon-green);
+        }
+        
+        /* Market */
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .market-info {
+            text-align: left;
+        }
+        
+        .market-name {
+            font-weight: bold;
+            color: var(--neon-blue);
+        }
+        
+        .market-desc {
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 3px;
+        }
+        
+        .market-price {
+            color: var(--neon-red);
+            font-size: 0.9em;
+        }
+        
+        /* Gambling */
+        .gamble-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .gamble-btn {
+            background: linear-gradient(135deg, var(--neon-red), #ff5500);
+            border: none;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: transform 0.2s;
+        }
+        
+        .gamble-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .gamble-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Guild */
+        .guild-info {
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .guild-name {
+            font-size: 1.3em;
+            color: var(--neon-gold);
+            margin-bottom: 10px;
+        }
+        
+        .guild-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        /* Floating Text */
+        .floating {
+            position: fixed;
+            color: var(--neon-blue);
+            font-weight: bold;
+            font-size: 1.3em;
+            pointer-events: none;
+            animation: floatUp 1.2s forwards;
+            z-index: 1000;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .floating.crit {
+            color: var(--neon-gold);
+            font-size: 2em;
+            text-shadow: 0 0 20px var(--neon-gold);
+        }
+        
+        .floating.combo {
+            color: var(--neon-green);
+            font-size: 1.8em;
+        }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #0a0a0f);
+            border: 2px solid var(--neon-blue);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 10px; right: 15px;
+            background: none;
+            border: none;
+            color: var(--neon-blue);
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: -300px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            transition: right 0.5s;
+            z-index: 3000;
+            max-width: 250px;
+        }
+        
+        .notification.show {
+            right: 20px;
+        }
+        
+        /* Combo Display */
+        .combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--neon-green);
+            text-shadow: 0 0 30px var(--neon-green);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 1500;
+        }
+        
+        .combo-display.active {
+            animation: comboAnim 1s forwards;
+        }
+        
+        @keyframes comboAnim {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        
+        /* Boss Fight */
+        .boss-container {
+            background: rgba(255, 0, 85, 0.1);
+            border: 2px solid var(--neon-red);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .boss-container.active {
+            display: block;
+            animation: bossPulse 2s infinite;
+        }
+        
+        @keyframes bossPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 0, 85, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 0, 85, 0.6); }
+        }
+        
+        .boss-hp {
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .boss-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-red), #ff5500);
+            transition: width 0.3s;
+        }
+        
+        /* Mini Games */
+        .mini-game-btn {
+            background: linear-gradient(135deg, var(--neon-purple), #9d4edd);
+            border: none;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1em;
+            font-weight: bold;
+        }
+        
+        /* Event Banner */
+        .event-banner {
+            background: linear-gradient(90deg, var(--neon-red), var(--neon-gold));
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            animation: eventPulse 2s infinite;
+            display: none;
+        }
+        
+        .event-banner.active {
+            display: block;
+        }
+        
+        @keyframes eventPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 400px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .research-grid { grid-template-columns: repeat(2, 1fr); }
+            .balance { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    
+    <!-- Event Banner -->
+    <div class="event-banner" id="eventBanner">
+        🎉 2X ETKİNLİĞİ AKTİF! (5 dk kaldı)
+    </div>
+    
+    <!-- Header -->
+    <div class="header">
+        <h1>⛏️ CRYPTO MINER ULTIMATE</h1>
+        <button class="settings-btn" onclick="openSettings()">⚙️</button>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('mining')">⛏️ Maden</div>
+        <div class="tab" onclick="switchTab('upgrades')">⬆️ Yükseltmeler</div>
+        <div class="tab" onclick="switchTab('research')">🔬 Araştırma</div>
+        <div class="tab" onclick="switchTab('missions')">📜 Görevler</div>
+        <div class="tab" onclick="switchTab('market')">🏪 Market</div>
+        <div class="tab" onclick="switchTab('guild')">🏰 Lonca</div>
+        <div class="tab" onclick="switchTab('gamble')">🎰 Şans</div>
+    </div>
+    
+    <!-- Mining Tab -->
+    <div class="tab-content active" id="miningTab">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Toplam Kazanç</div>
+                <div class="stat-value" id="totalEarned">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Tıklama Gücü</div>
+                <div class="stat-value" id="clickPower">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Kritik Şans</div>
+                <div class="stat-value" id="critChance">5%</div>
+            </div>
+            <div class="stat-box premium">
+                <div class="stat-label">Prestige Puan</div>
+                <div class="stat-value" id="prestigePoints">0</div>
+            </div>
+        </div>
+        
+        <div class="main-balance">
+            <div class="balance" id="balance">0.000 ₿</div>
+            <div class="per-sec" id="perSec">+0.000 ₿/s</div>
+            <div class="multiplier" id="multiplierDisplay">Çarpan: x1.0</div>
+        </div>
+        
+        <!-- Energy System -->
+        <div class="energy-container">
+            <div class="energy-label">
+                <span>⚡ Enerji</span>
+                <span id="energyText">100/100</span>
+            </div>
+            <div class="energy-bar">
+                <div class="energy-fill" id="energyFill" style="width: 100%"></div>
+            </div>
+        </div>
+        
+        <!-- Mining Button -->
+        <div class="mining-section">
+            <div class="coin-container">
+                <div class="coin-orbit"></div>
+                <div class="coin-btn" id="coinBtn">₿</div>
+            </div>
+        </div>
+        
+        <!-- Boss Fight -->
+        <div class="boss-container" id="bossContainer">
+            <h3>👹 BOSS: Kripto Canavarı</h3>
+            <div class="boss-hp">
+                <div class="boss-hp-fill" id="bossHp" style="width: 100%"></div>
+            </div>
+            <p>Boss'a tıklayarak hasar ver! Ödül: <span id="bossReward">1000</span> ₿</p>
+        </div>
+        
+        <!-- Mini Games -->
+        <div style="margin-top: 20px;">
+            <div class="section-title">🎮 Mini Oyunlar</div>
+            <button class="mini-game-btn" onclick="startMemoryGame()">🧠 Hafıza Oyunu (Ödül: 50₿)</button>
+            <button class="mini-game-btn" onclick="startClickRace()">🏃 Tıklama Yarışı (Ödül: 100₿)</button>
+        </div>
+    </div>
+    
+    <!-- Upgrades Tab -->
+    <div class="tab-content" id="upgradesTab">
+        <div class="upgrade-category">
+            <div class="category-title">🔧 Donanım</div>
+            <div id="hardwareUpgrades"></div>
+        </div>
+        
+        <div class="upgrade-category">
+            <div class="category-title">⚡ Yazılım</div>
+            <div id="softwareUpgrades"></div>
+        </div>
+        
+        <div class="upgrade-category">
+            <div class="category-title">🤖 Otomasyon</div>
+            <div id="autoUpgrades"></div>
+        </div>
+        
+        <!-- Prestige -->
+        <div class="prestige-section">
+            <div class="prestige-title">🌟 Prestige Sistemi</div>
+            <div class="prestige-desc">
+                Sıfırla ve kalıcı çarpan kazan!<br>
+                Mevcut Çarpan: <span id="currentMultiplier">x1.0</span>
+            </div>
+            <button class="prestige-btn" id="prestigeBtn" onclick="doPrestige()">
+                Prestige Yap (Çarpan: x<span id="nextMultiplier">1.2</span>)
+            </button>
+        </div>
+    </div>
+    
+    <!-- Research Tab -->
+    <div class="tab-content" id="researchTab">
+        <p style="font-size: 0.85em; color: #888; margin-bottom: 15px;">
+            Araştırmalar kalıcı bonuslar sağlar!
+        </p>
+        <div class="research-grid" id="researchGrid"></div>
+    </div>
+    
+    <!-- Missions Tab -->
+    <div class="tab-content" id="missionsTab">
+        <div id="missionsList"></div>
+    </div>
+    
+    <!-- Market Tab -->
+    <div class="tab-content" id="marketTab">
+        <div id="marketItems"></div>
+    </div>
+    
+    <!-- Guild Tab -->
+    <div class="tab-content" id="guildTab">
+        <div class="guild-info" id="guildInfo">
+            <div class="guild-name" id="guildName">Lonca Yok</div>
+            <p style="font-size: 0.85em; color: #888;">Bir lonca kur veya katıl</p>
+            <button class="control-btn" onclick="createGuild()">🏰 Lonca Kur (1000₿)</button>
+        </div>
+        
+        <div class="guild-stats" id="guildStats" style="display: none;">
+            <div class="stat-box">
+                <div class="stat-label">Üyeler</div>
+                <div class="stat-value" id="guildMembers">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Bonus</div>
+                <div class="stat-value" id="guildBonus">+0%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Sıralama</div>
+                <div class="stat-value" id="guildRank">#1</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Gamble Tab -->
+    <div class="tab-content" id="gambleTab">
+        <div class="gamble-section">
+            <button class="gamble-btn" onclick="playCoinFlip()">
+                🪙 Yazı Tura<br>
+                <small>2x veya 0</small>
+            </button>
+            <button class="gamble-btn" onclick="playDice()">
+                🎲 Zar At<br>
+                <small>6x şans</small>
+            </button>
+            <button class="gamble-btn" onclick="playSlots()">
+                🎰 Slot<br>
+                <small>Jackpot!</small>
+            </button>
+            <button class="gamble-btn" onclick="playRoulette()">
+                🎯 Rulet<br>
+                <small>36x şans</small>
+            </button>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 15px; background: rgba(255,0,85,0.1); border-radius: 15px;">
+            <h4>📊 Kumar İstatistiği</h4>
+            <p>Kazanma: <span id="gambleWins">0</span> | Kaybetme: <span id="gambleLosses">0</span></p>
+            <p>Net Kar: <span id="gambleProfit">0</span> ₿</p>
+        </div>
+    </div>
+    
+    <!-- Combo Display -->
+    <div class="combo-display" id="comboDisplay">COMBO x5!</div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div id="notifTitle">Başlık</div>
+        <div id="notifDesc" style="font-size: 0.85em; opacity: 0.9;">Açıklama</div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeSettings()">×</button>
+            <h2 style="margin-bottom: 20px;">⚙️ Ayarlar</h2>
+            
+            <div style="text-align: left; margin-bottom: 20px;">
+                <label>
+                    <input type="checkbox" id="soundToggle" checked> 🔊 Ses Efektleri
+                </label>
+            </div>
+            
+            <div style="text-align: left; margin-bottom: 20px;">
+                <label>
+                    <input type="checkbox" id="particleToggle" checked> ✨ Parçacık Efektleri
+                </label>
+            </div>
+            
+            <div style="text-align: left; margin-bottom: 20px;">
+                <label>
+                    <input type="checkbox" id="autoSaveToggle" checked> 💾 Otomatik Kaydetme
+                </label>
+            </div>
+            
+            <button class="control-btn" onclick="exportSave()">📤 Dışa Aktar</button>
+            <button class="control-btn" onclick="importSave()">📥 İçe Aktar</button>
+            <button class="control-btn" onclick="resetGame()" style="background: rgba(255,0,85,0.2); border-color: var(--neon-red); color: var(--neon-red);">
+                🗑️ Sıfırla
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ========== OYUN DURUMU ==========
+        const game = {
+            balance: 0,
+            totalEarned: 0,
+            totalClicks: 0,
+            clickPower: 1,
+            perSec: 0,
+            critChance: 0.05,
+            critMultiplier: 5,
+            energy: 100,
+            maxEnergy: 100,
+            energyRegen: 5,
+            combo: 0,
+            comboTimer: null,
+            prestigePoints: 0,
+            prestigeMultiplier: 1,
+            gambleStats: { wins: 0, losses: 0, profit: 0 },
+            
+            upgrades: {
+                cpu: { level: 0, baseCost: 10, power: 0.1, max: 100, type: 'hardware', icon: '🔧', name: 'CPU Miner' },
+                gpu: { level: 0, baseCost: 100, power: 1, max: 50, type: 'hardware', icon: '🎮', name: 'GPU Rig' },
+                asic: { level: 0, baseCost: 1000, power: 10, max: 30, type: 'hardware', icon: '⚡', name: 'ASIC Farm' },
+                quantum: { level: 0, baseCost: 10000, power: 100, max: 10, type: 'hardware', icon: '🤖', name: 'Quantum Core' },
+                
+                overclock: { level: 0, baseCost: 500, power: 0.5, max: 20, type: 'software', icon: '⚡', name: 'Overclock' },
+                algorithm: { level: 0, baseCost: 2000, power: 2, max: 15, type: 'software', icon: '📊', name: 'Optimize Algo' },
+                ai: { level: 0, baseCost: 50000, power: 50, max: 5, type: 'software', icon: '🧠', name: 'AI Kontrol' },
+                
+                autoClicker: { level: 0, baseCost: 1000, power: 1, max: 10, type: 'auto', icon: '🤖', name: 'Auto Clicker' },
+                botnet: { level: 0, baseCost: 10000, power: 10, max: 5, type: 'auto', icon: '🕸️', name: 'Botnet' }
+            },
+            
+            research: [
+                { id: 'eff1', name: 'Verimlilik I', icon: '⚡', cost: 1000, effect: 'ps', value: 1.1, bought: false },
+                { id: 'eff2', name: 'Verimlilik II', icon: '⚡', cost: 10000, effect: 'ps', value: 1.2, bought: false, req: 'eff1' },
+                { id: 'crit1', name: 'Kritik I', icon: '🎯', cost: 5000, effect: 'crit', value: 0.05, bought: false },
+                { id: 'crit2', name: 'Kritik II', icon: '🎯', cost: 50000, effect: 'crit', value: 0.10, bought: false, req: 'crit1' },
+                { id: 'energy1', name: 'Enerji I', icon: '🔋', cost: 2000, effect: 'energy', value: 50, bought: false },
+                { id: 'click1', name: 'Tıklama I', icon: '👆', cost: 3000, effect: 'click', value: 2, bought: false },
+                { id: 'click2', name: 'Tıklama II', icon: '👆', cost: 30000, effect: 'click', value: 5, bought: false, req: 'click1' }
+            ],
+            
+            missions: [
+                { id: 1, title: 'İlk Kazanç', desc: '1 ₿ kazan', target: 1, current: 0, type: 'balance', reward: 10, completed: false },
+                { id: 2, title: 'Tıklama Ustası', desc: '100 kez tıkla', target: 100, current: 0, type: 'clicks', reward: 50, completed: false },
+                { id: 3, title: 'Yatırımcı', desc: '10 yükseltme al', target: 10, current: 0, type: 'upgrades', reward: 100, completed: false },
+                { id: 4, title: 'Zengin', desc: '1000 ₿ biriktir', target: 1000, current: 0, type: 'balance', reward: 500, completed: false },
+                { id: 5, title: 'Madenci', desc: '10 ₿/s üretim', target: 10, current: 0, type: 'persec', reward: 1000, completed: false }
+            ],
+            
+            market: [
+                { id: 'boost1', name: '2x Boost', desc: '30 saniye 2x hız', price: 100, effect: 'boost', duration: 30 },
+                { id: 'boost2', name: '10x Boost', desc: '10 saniye 10x hız', price: 500, effect: 'superboost', duration: 10 },
+                { id: 'energy', name: 'Enerji Doldur', desc: 'Anında full enerji', price: 50, effect: 'refill' },
+                { id: 'crit', name: 'Kritik Şansı', desc: '+5% kritik (1 saat)', price: 200, effect: 'critbuff', duration: 3600 }
+            ],
+            
+            guild: null,
+            boss: null,
+            activeEvents: [],
+            lastSave: Date.now()
+        };
+        
+        // ========== SİSTEM FONKSİYONLARI ==========
+        
+        function init() {
+            loadGame();
+            renderUpgrades();
+            renderResearch();
+            renderMissions();
+            renderMarket();
+            setupEventListeners();
+            startGameLoop();
+            startRandomEvents();
+            checkBossSpawn();
+        }
+        
+        function setupEventListeners() {
+            const btn = document.getElementById('coinBtn');
+            btn.addEventListener('click', handleClick);
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); handleClick(e); });
+        }
+        
+        // ========== TIKLAMA SİSTEMİ ==========
+        
+        function handleClick(e) {
+            if(game.energy <= 0) {
+                showNotification('Enerji Yetersiz!', 'Enerji dolduruluyor...');
+                return;
+            }
+            
+            game.energy = Math.max(0, game.energy - 1);
+            game.totalClicks++;
+            
+            // Combo sistemi
+            game.combo++;
+            clearTimeout(game.comboTimer);
+            game.comboTimer = setTimeout(() => {
+                game.combo = 0;
+                updateComboDisplay();
+            }, 2000);
+            
+            // Hasar hesaplama
+            let baseAmount = game.clickPower;
+            let isCrit = Math.random() < game.critChance;
+            let isSuper = Math.random() < 0.001; // 0.1% süper kritik
+            
+            if(isSuper) {
+                baseAmount *= 50;
+                showCombo('SUPER! x50!!');
+                document.getElementById('coinBtn').classList.add('super');
+                setTimeout(() => document.getElementById('coinBtn').classList.remove('super'), 2000);
+            } else if(isCrit) {
+                baseAmount *= game.critMultiplier;
+            }
+            
+            // Combo bonusu
+            let comboMultiplier = 1 + (game.combo * 0.1);
+            let finalAmount = baseAmount * comboMultiplier * game.prestigeMultiplier;
+            
+            // Event bonusu
+            if(game.activeEvents.includes('double')) finalAmount *= 2;
+            
+            addBalance(finalAmount);
+            createFloatingText(e, finalAmount, isCrit || isSuper, game.combo);
+            createParticles(e);
+            
+            if(game.combo > 1 && game.combo % 5 === 0) {
+                showCombo(`COMBO x${game.combo}!`);
+            }
+            
+            // Boss hasarı
+            if(game.boss) {
+                damageBoss(finalAmount);
+            }
+            
+            update();
+            checkMissions();
+        }
+        
+        function addBalance(amount) {
+            game.balance += amount;
+            game.totalEarned += amount;
+        }
+        
+        // ========== YÜKSELTMELER ==========
+        
+        function getCost(type) {
+            const up = game.upgrades[type];
+            return Math.floor(up.baseCost * Math.pow(1.15, up.level));
+        }
+        
+        function buyUpgrade(type) {
+            const up = game.upgrades[type];
+            const cost = getCost(type);
+            
+            if(game.balance >= cost && up.level < up.max) {
+                game.balance -= cost;
+                up.level++;
+                
+                if(up.type === 'hardware' || up.type === 'software') {
+                    game.perSec += up.power;
+                } else if(up.type === 'auto') {
+                    // Auto clicker logic
+                }
+                
+                showNotification(`${up.name} Yükseltildi!`, `Seviye: ${up.level}`);
+                renderUpgrades();
+                update();
+                checkMissions();
+            }
+        }
+        
+        function renderUpgrades() {
+            const categories = {
+                hardware: document.getElementById('hardwareUpgrades'),
+                software: document.getElementById('softwareUpgrades'),
+                auto: document.getElementById('autoUpgrades')
+            };
+            
+            for(let cat in categories) {
+                categories[cat].innerHTML = '';
+            }
+            
+            for(let key in game.upgrades) {
+                const up = game.upgrades[key];
+                const cost = getCost(key);
+                const canAfford = game.balance >= cost;
+                const isMaxed = up.level >= up.max;
+                
+                const div = document.createElement('div');
+                div.className = 'upgrade';
+                div.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">
+                            <span>${up.icon} ${up.name}</span>
+                            <span class="level-badge">Lvl ${up.level}/${up.max}</span>
+                        </div>
+                        <div class="upgrade-stats">
+                            +${up.power} ₿/s | Toplam: ${(up.level * up.power).toFixed(1)} ₿/s
+                        </div>
+                    </div>
+                    <button class="upgrade-btn ${isMaxed ? 'maxed' : ''}" 
+                            onclick="buyUpgrade('${key}')" 
+                            ${(!canAfford || isMaxed) ? 'disabled' : ''}>
+                        ${isMaxed ? 'MAX' : formatNumber(cost) + ' ₿'}
+                    </button>
+                `;
+                categories[up.type].appendChild(div);
+            }
+        }
+        
+        // ========== ARAŞTIRMA ==========
+        
+        function buyResearch(id) {
+            const res = game.research.find(r => r.id === id);
+            if(res.bought || game.balance < res.cost) return;
+            
+            if(res.req && !game.research.find(r => r.id === res.req).bought) {
+                showNotification('Kilitli!', 'Önce önceki araştırmayı tamamla');
+                return;
+            }
+            
+            game.balance -= res.cost;
+            res.bought = true;
+            
+            // Uygula
+            if(res.effect === 'ps') game.perSec *= res.value;
+            else if(res.effect === 'crit') game.critChance += res.value;
+            else if(res.effect === 'energy') game.maxEnergy += res.value;
+            else if(res.effect === 'click') game.clickPower *= res.value;
+            
+            showNotification('Araştırma Tamamlandı!', res.name);
+            renderResearch();
+            update();
+        }
+        
+        function renderResearch() {
+            const grid = document.getElementById('researchGrid');
+            grid.innerHTML = '';
+            
+            game.research.forEach(res => {
+                const div = document.createElement('div');
+                div.className = `research-item ${res.bought ? 'completed' : ''} ${(!res.bought && game.balance < res.cost) ? 'locked' : ''}`;
+                div.onclick = () => buyResearch(res.id);
+                div.innerHTML = `
+                    <div class="research-icon">${res.icon}</div>
+                    <div class="research-name">${res.name}</div>
+                    <div class="research-cost">${res.bought ? '✓ Tamamlandı' : formatNumber(res.cost) + ' ₿'}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+        
+        // ========== GÖREVLER ==========
+        
+        function checkMissions() {
+            game.missions.forEach(m => {
+                if(m.completed) return;
+                
+                if(m.type === 'balance') m.current = game.balance;
+                else if(m.type === 'clicks') m.current = game.totalClicks;
+                else if(m.type === 'upgrades') m.current = Object.values(game.upgrades).reduce((a,b) => a + b.level, 0);
+                else if(m.type === 'persec') m.current = game.perSec;
+                
+                if(m.current >= m.target) {
+                    m.completed = true;
+                    game.balance += m.reward;
+                    showNotification('Görev Tamamlandı!', `${m.title}: +${m.reward} ₿`);
+                    renderMissions();
+                }
+            });
+        }
+        
+        function renderMissions() {
+            const list = document.getElementById('missionsList');
+            list.innerHTML = '';
+            
+            game.missions.forEach(m => {
+                const div = document.createElement('div');
+                div.className = `mission ${m.completed ? 'completed' : ''}`;
+                const progress = Math.min((m.current / m.target) * 100, 100);
+                
+                div.innerHTML = `
+                    <div class="mission-header">
+                        <div class="mission-title">${m.completed ? '✓ ' : ''}${m.title}</div>
+                        <div class="mission-reward">+${m.reward} ₿</div>
+                    </div>
+                    <p style="font-size: 0.8em; color: #888; margin-bottom: 8px;">${m.desc}</p>
+                    <div class="mission-progress">
+                        <div class="mission-bar" style="width: ${progress}%"></div>
+                    </div>
+                    <p style="font-size: 0.75em; margin-top: 5px;">${formatNumber(m.current)} / ${formatNumber(m.target)}</p>
+                `;
+                list.appendChild(div);
+            });
+        }
+        
+        // ========== MARKET ==========
+        
+        function buyMarketItem(id) {
+            const item = game.market.find(i => i.id === id);
+            if(game.balance < item.price) return;
+            
+            game.balance -= item.price;
+            
+            if(item.effect === 'boost') activateBoost(2, item.duration);
+            else if(item.effect === 'superboost') activateBoost(10, item.duration);
+            else if(item.effect === 'refill') game.energy = game.maxEnergy;
+            else if(item.effect === 'critbuff') {
+                game.critChance += 0.05;
+                setTimeout(() => game.critChance -= 0.05, item.duration * 1000);
+            }
+            
+            showNotification('Satın Alındı!', item.name);
+            update();
+        }
+        
+        function activateBoost(multiplier, duration) {
+            game.activeEvents.push('boost');
+            showNotification('Boost Aktif!', `${multiplier}x hız ${duration} saniye`);
+            setTimeout(() => {
+                game.activeEvents = game.activeEvents.filter(e => e !== 'boost');
+            }, duration * 1000);
+        }
+        
+        function renderMarket() {
+            const list = document.getElementById('marketItems');
+            list.innerHTML = '';
+            
+            game.market.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'market-item';
+                div.innerHTML = `
+                    <div class="market-info">
+                        <div class="market-name">${item.name}</div>
+                        <div class="market-desc">${item.desc}</div>
+                    </div>
+                    <button class="upgrade-btn" onclick="buyMarketItem('${item.id}')" 
+                            ${game.balance < item.price ? 'disabled' : ''}">
+                        ${item.price} ₿
+                    </button>
+                `;
+                list.appendChild(div);
+            });
+        }
+        
+        // ========== PRESTIGE ==========
+        
+        function doPrestige() {
+            const earned = Math.floor(Math.sqrt(game.totalEarned / 1000));
+            if(earned <= 0) {
+                showNotification('Yetersiz!', 'Daha fazla kazanmalısın');
+                return;
+            }
+            
+            if(!confirm(`Prestige yap? ${earned} puan kazanacaksın. Tüm ilerleme sıfırlanacak!`)) return;
+            
+            game.prestigePoints += earned;
+            game.prestigeMultiplier = 1 + (game.prestigePoints * 0.1);
+            
+            // Sıfırla
+            game.balance = 0;
+            game.perSec = 0;
+            game.totalEarned = 0;
+            game.clickPower = 1;
+            game.critChance = 0.05;
+            
+            for(let key in game.upgrades) {
+                game.upgrades[key].level = 0;
+            }
+            
+            showNotification('Prestige Tamamlandı!', `Yeni çarpan: x${game.prestigeMultiplier.toFixed(1)}`);
+            update();
+        }
+        
+        // ========== KUMAR ==========
+        
+        function playCoinFlip() {
+            gamble(100, 0.5, 2, 'Yazı Tura');
+        }
+        
+        function playDice() {
+            gamble(100, 0.166, 6, 'Zar');
+        }
+        
+        function playSlots() {
+            gamble(50, 0.05, 20, 'Slot');
+        }
+        
+        function playRoulette() {
+            gamble(100, 0.027, 36, 'Rulet');
+        }
+        
+        function gamble(amount, winChance, multiplier, name) {
+            if(game.balance < amount) {
+                showNotification('Yetersiz Bakiye!', '');
+                return;
+            }
+            
+            game.balance -= amount;
+            const win = Math.random() < winChance;
+            
+            if(win) {
+                const winAmount = amount * multiplier;
+                game.balance += winAmount;
+                game.gambleStats.wins++;
+                game.gambleStats.profit += winAmount - amount;
+                showNotification('Kazandın!', `${name}: +${winAmount} ₿`);
+            } else {
+                game.gambleStats.losses++;
+                game.gambleStats.profit -= amount;
+                showNotification('Kaybettin!', `${name}: -${amount} ₿`);
+            }
+            
+            updateGambleStats();
+            update();
+        }
+        
+        function updateGambleStats() {
+            document.getElementById('gambleWins').innerText = game.gambleStats.wins;
+            document.getElementById('gambleLosses').innerText = game.gambleStats.losses;
+            document.getElementById('gambleProfit').innerText = formatNumber(game.gambleStats.profit);
+        }
+        
+        // ========== BOSS SİSTEMİ ==========
+        
+        function checkBossSpawn() {
+            setInterval(() => {
+                if(!game.boss && Math.random() < 0.1) {
+                    spawnBoss();
+                }
+            }, 60000); // Her dakika kontrol
+        }
+        
+        function spawnBoss() {
+            game.boss = {
+                hp: 10000,
+                maxHp: 10000,
+                reward: 5000
+            };
+            document.getElementById('bossContainer').classList.add('active');
+            document.getElementById('bossReward').innerText = game.boss.reward;
+            showNotification('BOSS SPawn!', 'Kripto Canavarı ortaya çıktı!');
+        }
+        
+        function damageBoss(amount) {
+            game.boss.hp -= amount;
+            const percent = (game.boss.hp / game.boss.maxHp) * 100;
+            document.getElementById('bossHp').style.width = percent + '%';
+            
+            if(game.boss.hp <= 0) {
+                game.balance += game.boss.reward;
+                showNotification('BOSS Yenildi!', `Ödül: ${game.boss.reward} ₿`);
+                game.boss = null;
+                document.getElementById('bossContainer').classList.remove('active');
+            }
+        }
+        
+        // ========== ETKİNLİKLER ==========
+        
+        function startRandomEvents() {
+            setInterval(() => {
+                if(Math.random() < 0.2 && !game.activeEvents.includes('double')) {
+                    game.activeEvents.push('double');
+                    document.getElementById('eventBanner').classList.add('active');
+                    showNotification('2X Etkinliği!', '5 dakika boyunca 2x kazanç');
+                    
+                    setTimeout(() => {
+                        game.activeEvents = game.activeEvents.filter(e => e !== 'double');
+                        document.getElementById('eventBanner').classList.remove('active');
+                    }, 300000);
+                }
+            }, 300000); // Her 5 dakikada kontrol
+        }
+        
+        // ========== MINI OYUNLAR ==========
+        
+        function startMemoryGame() {
+            if(game.balance < 50) return;
+            game.balance -= 50;
+            
+            const sequence = [];
+            for(let i = 0; i < 5; i++) sequence.push(Math.floor(Math.random() * 4));
+            
+            alert('Hafıza oyunu! Sırayı hatırla: ' + sequence.join('-'));
+            // Basitleştirilmiş - gerçek implementasyonda butonlar olurdu
+            const guess = prompt('Sırayı gir (0-3 arası, tire ile ayır):');
+            if(guess === sequence.join('-')) {
+                game.balance += 100;
+                showNotification('Kazandın!', '+50 ₿ net kar');
+            } else {
+                showNotification('Kaybettin!', 'Tekrar dene');
+            }
+            update();
+        }
+        
+        function startClickRace() {
+            if(game.balance < 100) return;
+            game.balance -= 100;
+            
+            let clicks = 0;
+            const startTime = Date.now();
+            
+            alert('10 saniyede en çok tıklayan kazanır! Başla!');
+            
+            const raceInterval = setInterval(() => {
+                if(Date.now() - startTime > 10000) {
+                    clearInterval(raceInterval);
+                    if(clicks > 50) {
+                        game.balance += 200;
+                        showNotification('Kazandın!', `${clicks} tıklama! +100₿ net`);
+                    } else {
+                        showNotification('Kaybettin!', `${clicks} tıklama. 50+ gerekli`);
+                    }
+                    update();
+                }
+            }, 100);
+            
+            // Basitleştirilmiş - gerçek implementasyonda tıklama sayacı olurdu
+        }
+        
+        // ========== LONCA ==========
+        
+        function createGuild() {
+            if(game.balance < 1000 || game.guild) return;
+            game.balance -= 1000;
+            game.guild = {
+                name: 'Kripto Kralları',
+                members: 1,
+                bonus: 0.1
+            };
+            renderGuild();
+            update();
+        }
+        
+        function renderGuild() {
+            if(!game.guild) return;
+            document.getElementById('guildName').innerText = game.guild.name;
+            document.getElementById('guildMembers').innerText = game.guild.members;
+            document.getElementById('guildBonus').innerText = '+' + (game.guild.bonus * 100) + '%';
+            document.getElementById('guildStats').style.display = 'grid';
+        }
+        
+        // ========== GÖRSEL EFEKTLER ==========
+        
+        function createFloatingText(e, amount, isCrit, combo) {
+            const x = e.clientX || window.innerWidth/2;
+            const y = e.clientY || window.innerHeight/2;
+            
+            const f = document.createElement('div');
+            f.className = 'floating' + (isCrit ? ' crit' : '') + (combo > 1 ? ' combo' : '');
+            f.innerText = (combo > 1 ? `x${combo} ` : '') + '+' + formatNumber(amount) + ' ₿';
+            f.style.left = (x - 40) + 'px';
+            f.style.top = (y - 20) + 'px';
+            document.body.appendChild(f);
+            
+            setTimeout(() => f.remove(), 1200);
+        }
+        
+        function createParticles(e) {
+            if(!document.getElementById('particleToggle').checked) return;
+            
+            for(let i = 0; i < 8; i++) {
+                const p = document.createElement('div');
+                p.style.cssText = `
+                    position: fixed;
+                    width: 4px; height: 4px;
+                    background: ${Math.random() > 0.5 ? 'var(--neon-blue)' : 'var(--neon-gold)'};
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 1000;
+                    left: ${e.clientX}px;
+                    top: ${e.clientY}px;
+                `;
+                document.body.appendChild(p);
+                
+                const angle = (i / 8) * Math.PI * 2;
+                const velocity = 50 + Math.random() * 50;
+                
+                p.animate([
+                    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                    { transform: `translate(${Math.cos(angle) * velocity}px, ${Math.sin(angle) * velocity}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 800,
+                    easing: 'ease-out'
+                }).onfinish = () => p.remove();
+            }
+        }
+        
+        function showCombo(text) {
+            const display = document.getElementById('comboDisplay');
+            display.innerText = text;
+            display.classList.add('active');
+            setTimeout(() => display.classList.remove('active'), 1000);
+        }
+        
+        function showNotification(title, desc) {
+            const notif = document.getElementById('notification');
+            document.getElementById('notifTitle').innerText = title;
+            document.getElementById('notifDesc').innerText = desc;
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 3000);
+        }
+        
+        // ========== UI FONKSİYONLARI ==========
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+        
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+        
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+        
+        // ========== KAYIT SİSTEMİ ==========
+        
+        function saveGame() {
+            const data = JSON.stringify(game);
+            localStorage.setItem('cryptoMinerUltimate', data);
+            game.lastSave = Date.now();
+        }
+        
+        function loadGame() {
+            const saved = localStorage.getItem('cryptoMinerUltimate');
+            if(saved) {
+                const loaded = JSON.parse(saved);
+                Object.assign(game, loaded);
+                // Fonksiyonları geri yükle
+                game.lastSave = Date.now();
+            }
+        }
+        
+        function exportSave() {
+            const data = btoa(JSON.stringify(game));
+            prompt('Kayıt kodunuz (kopyalayın):', data);
+        }
+        
+        function importSave() {
+            const data = prompt('Kayıt kodunu yapıştırın:');
+            if(data) {
+                try {
+                    const parsed = JSON.parse(atob(data));
+                    Object.assign(game, parsed);
+                    update();
+                    showNotification('Yüklendi!', 'Oyun başarıyla yüklendi');
+                } catch(e) {
+                    alert('Geçersiz kod!');
+                }
+            }
+        }
+        
+        function resetGame() {
+            if(confirm('TÜM verileriniz silinecek! Emin misiniz?')) {
+                localStorage.removeItem('cryptoMinerUltimate');
+                location.reload();
+            }
+        }
+        
+        // ========== OYUN DÖNGÜSÜ ==========
+        
+        function startGameLoop() {
+            setInterval(() => {
+                // Pasif gelir
+                let income = game.perSec / 10;
+                if(game.activeEvents.includes('double')) income *= 2;
+                if(game.activeEvents.includes('boost')) income *= 2;
+                if(game.guild) income *= (1 + game.guild.bonus);
+                
+                game.balance += income;
+                game.totalEarned += income;
+                
+                // Enerji yenileme
+                if(game.energy < game.maxEnergy) {
+                    game.energy = Math.min(game.maxEnergy, game.energy + (game.energyRegen / 10));
+                }
+                
+                // Auto clicker
+                const autoLevel = game.upgrades.autoClicker?.level || 0;
+                if(autoLevel > 0 && Math.random() < (autoLevel * 0.1)) {
+                    game.balance += game.clickPower * game.prestigeMultiplier;
+                }
+                
+                update();
+            }, 100);
+            
+            // Otomatik kaydetme
+            setInterval(() => {
+                if(document.getElementById('autoSaveToggle').checked) {
+                    saveGame();
+                }
+            }, 30000);
+        }
+        
+        function update() {
+            document.getElementById('balance').innerText = formatNumber(game.balance) + ' ₿';
+            document.getElementById('perSec').innerText = '+' + formatNumber(game.perSec) + ' ₿/s';
+            document.getElementById('multiplierDisplay').innerText = 'Çarpan: x' + game.prestigeMultiplier.toFixed(1);
+            document.getElementById('totalEarned').innerText = formatNumber(game.totalEarned);
+            document.getElementById('clickPower').innerText = formatNumber(game.clickPower);
+            document.getElementById('critChance').innerText = Math.floor(game.critChance * 100) + '%';
+            document.getElementById('prestigePoints').innerText = game.prestigePoints;
+            
+            document.getElementById('energyText').innerText = Math.floor(game.energy) + '/' + game.maxEnergy;
+            document.getElementById('energyFill').style.width = (game.energy / game.maxEnergy * 100) + '%';
+            
+            document.getElementById('currentMultiplier').innerText = 'x' + game.prestigeMultiplier.toFixed(1);
+            const nextMult = (1 + ((game.prestigePoints + 1) * 0.1)).toFixed(1);
+            document.getElementById('nextMultiplier').innerText = nextMult;
+            
+            renderUpgrades();
+            renderMarket();
+        }
+        
+        function updateComboDisplay() {
+            // Combo UI güncelleme
+        }
+        
+        function formatNumber(num) {
+            if(num >= 1e12) return (num/1e12).toFixed(2) + 'T';
+            if(num >= 1e9) return (num/1e9).toFixed(2) + 'B';
+            if(num >= 1e6) return (num/1e6).toFixed(2) + 'M';
+            if(num >= 1e3) return (num/1e3).toFixed(2) + 'K';
+            return num.toFixed(num < 10 ? 3 : 1);
+        }
+        
+        // Başlat
+        init();
+    </script>
+</body>
+</html>
